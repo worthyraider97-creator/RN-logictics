@@ -1,0 +1,1461 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RNL — Beyond Every Mile</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..700&family=Manrope:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Manrope', 'system-ui', '-apple-system', 'sans-serif'],
+            display: ['Archivo', 'Manrope', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            obsidian: '#090A0C',
+            charcoal: '#101216',
+            graphite: '#16191F',
+            gold: {
+              light: '#F0D078',
+              DEFAULT: '#C99B3B',
+              dark: '#8C6820',
+            },
+            ivory: '#F4F2EC',
+            mist: '#A7ACB4',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    :root {
+      color-scheme: dark;
+    }
+
+    body {
+      background-color: #090A0C;
+      color: #F4F2EC;
+      font-family: 'Manrope', system-ui, -apple-system, sans-serif;
+      letter-spacing: 0.008em;
+      overflow-x: hidden;
+    }
+
+    /* Subtle architectural grid overlay for minimalist depth */
+    .bg-grid {
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.028) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.028) 1px, transparent 1px);
+      background-size: 72px 72px;
+    }
+
+    /* Brushed metallic gradient inspired by the RNL wordmark */
+    .text-gold-metallic {
+      background: linear-gradient(135deg, #F3D98B 0%, #C99B3B 50%, #9E7423 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .border-gold-hairline {
+      border-color: rgba(201, 155, 59, 0.28);
+    }
+
+    /* Kinetic tapered rule echoing the logo's speed lines */
+    .speed-rule {
+      height: 1px;
+      background: linear-gradient(90deg, rgba(201, 155, 59, 0) 0%, rgba(201, 155, 59, 0.85) 50%, rgba(201, 155, 59, 0) 100%);
+    }
+
+    .speed-rule-left {
+      height: 1px;
+      background: linear-gradient(90deg, rgba(201, 155, 59, 0.9) 0%, rgba(201, 155, 59, 0.2) 60%, rgba(201, 155, 59, 0) 100%);
+    }
+
+    .hero-vignette {
+      background:
+        linear-gradient(90deg, rgba(9, 10, 12, 0.94) 0%, rgba(9, 10, 12, 0.72) 45%, rgba(9, 10, 12, 0.25) 100%),
+        linear-gradient(180deg, rgba(9, 10, 12, 0.55) 0%, rgba(9, 10, 12, 0.0) 35%, rgba(9, 10, 12, 0.82) 85%, #090A0C 100%);
+    }
+
+    .font-display { font-stretch: 112%; }
+    h1, h2, h3 { text-wrap: balance; }
+    #top section[id], #inquire { scroll-margin-top: 8px; }
+    a:focus-visible, button:focus-visible, [tabindex]:focus-visible {
+      outline: 2px solid #E6C173; outline-offset: 3px;
+    }
+    input, select, textarea { border-radius: 2px; }
+
+    /* Brushed light across dark metal */
+    .panel-card, .glow-card {
+      --x: 50%; --y: 50%;
+      position: relative; overflow: hidden;
+      transition: border-color .45s ease, transform .45s ease, background-color .45s ease;
+    }
+    .panel-card {
+      background: linear-gradient(180deg, #13151A 0%, #0D0E12 100%);
+      border: 1px solid rgba(255,255,255,.08);
+    }
+    .panel-card::before, .glow-card::before,
+    .panel-card::after, .glow-card::after {
+      content: ""; position: absolute; inset: 0; border-radius: inherit;
+      opacity: 0; transition: opacity .6s ease; pointer-events: none; z-index: 0;
+    }
+    .panel-card::before, .glow-card::before {
+      background: radial-gradient(560px circle at var(--x) var(--y), rgba(214,176,100,.09), rgba(214,176,100,.03) 35%, transparent 65%);
+    }
+    /* hairline highlight that follows the cursor */
+    .panel-card::after, .glow-card::after {
+      padding: 1px;
+      background: radial-gradient(300px circle at var(--x) var(--y), rgba(230,193,115,.6), transparent 70%);
+      -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+      -webkit-mask-composite: xor; mask-composite: exclude;
+    }
+    .panel-card:hover::before, .glow-card:hover::before,
+    .panel-card:hover::after, .glow-card:hover::after { opacity: 1; }
+    article.panel-card:hover { transform: translateY(-2px); border-color: rgba(201,155,59,.24); }
+    .panel-card > *, .glow-card > * { position: relative; z-index: 1; }
+
+    /* Fleet tabs: one swipeable row on small screens, wrapped pills on desktop */
+    #fleetTabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding: 4px; margin-left: -4px; margin-right: -4px; }
+    #fleetTabs::-webkit-scrollbar { display: none; }
+    @media (min-width: 1024px) { #fleetTabs { flex-wrap: wrap; overflow: visible; } }
+    .fleet-tab {
+      flex: 0 0 auto; border: 1px solid rgba(255,255,255,.11); border-radius: 999px;
+      color: #C9C9C6; background: transparent; padding: 10px 18px; min-height: 42px;
+      font-size: .8rem; font-weight: 500; cursor: pointer;
+      transition: background-color .3s ease, color .3s ease, border-color .3s ease;
+    }
+    .fleet-tab:hover { border-color: rgba(201,155,59,.6); color: #F4F2EC; }
+    .fleet-tab.active, .fleet-tab.active:hover {
+      background: linear-gradient(135deg, #E6C478 0%, #C99B3B 100%);
+      border-color: transparent; color: #090A0C; font-weight: 700;
+    }
+
+    /* Gallery stage */
+    .fleet-stage {
+      height: 100%; min-height: 330px; border-radius: 6px;
+      border: 1px solid rgba(201,155,59,.22);
+      display: flex; align-items: center; justify-content: center;
+      padding: 32px 4% 76px;
+      background:
+        radial-gradient(ellipse 70% 45% at 50% 68%, rgba(201,155,59,.085), transparent 70%),
+        linear-gradient(180deg, #0E0F13 0%, #090A0C 100%);
+    }
+    /* Plate matches the 1280x480 artwork; tyres end at 440px, so the line starts there */
+    .fleet-stage > .fleet-plate { position: relative; width: 100%; max-width: 680px; aspect-ratio: 8 / 3; }
+    .fleet-plate::after {
+      content: ""; position: absolute; left: 0; right: 0; top: 91.667%; height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(214,172,88,.8) 18%, rgba(214,172,88,.8) 82%, transparent);
+    }
+    @media (max-width: 639px) {
+      .fleet-stage { min-height: 270px; }
+      .fleet-stage > .fleet-plate { width: 128%; flex: 0 0 128%; }
+    }
+    .fleet-slide {
+      position: absolute; inset: 0; opacity: 0; transform: scale(.975);
+      transform-origin: 50% 91.667%; pointer-events: none;
+      transition: opacity .55s ease, transform .8s cubic-bezier(.22,1,.36,1);
+    }
+    .fleet-slide.active { opacity: 1; transform: scale(1); transition-delay: .08s; }
+    .fleet-slide img { display: block; width: 100%; height: 100%; object-fit: contain; }
+
+    /* Scroll reveal (class is added by script, so content shows without JS) */
+    .reveal { opacity: 0; transform: translateY(12px); transition: opacity .9s ease, transform .9s cubic-bezier(.22,1,.36,1); }
+    .reveal.in-view { opacity: 1; transform: none; }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto !important; }
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+      .reveal { opacity: 1; transform: none; }
+    }
+
+    /* Subtle skewed accent tag echoing logo italic energy */
+    .kinetic-skew {
+      transform: skewX(-12deg);
+    }
+    .kinetic-unskew {
+      transform: skewX(12deg);
+    }
+
+    /* Scrollbar refinement */
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #090A0C;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #2A2E37;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #C99B3B;
+    }
+
+    /* Custom fade-in animation */
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(16px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .animate-fade-up {
+      animation: fadeUp 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-gold/30 selection:text-ivory">
+
+  <!-- Header -->
+  <header id="navbar" class="fixed top-0 left-0 right-0 z-50 transition-all duration-300 border-b border-transparent">
+    <div class="max-w-7xl mx-auto px-5 sm:px-8 h-[84px] flex items-center justify-between gap-6">
+      <a href="#top" class="flex items-center shrink-0 focus:outline-none" aria-label="RNL Home">
+        <img
+          src="./assets/logo.png"
+          alt="RNL — Beyond Every Mile"
+          class="h-9 sm:h-11 w-auto object-contain"
+        />
+      </a>
+
+      <!-- Desktop Navigation -->
+      <nav class="hidden lg:flex items-center gap-9 text-xs uppercase tracking-[0.22em] text-mist font-medium">
+        <a href="#services" class="hover:text-ivory transition-colors">Services</a>
+        <a href="#fleet" class="hover:text-ivory transition-colors">Fleet</a>
+        <a href="#industries" class="hover:text-ivory transition-colors">Industries</a>
+        <a href="#standard" class="hover:text-ivory transition-colors">Why RNL?</a>
+        <a href="#inquire" class="hover:text-ivory transition-colors">Dispatch</a>
+      </nav>
+
+      <div class="flex items-center gap-3">
+        <button
+          id="navQuoteBtn"
+          type="button"
+          class="hidden sm:inline-flex items-center gap-2 px-5 py-2.5 text-xs uppercase tracking-[0.2em] font-semibold bg-gold text-obsidian hover:bg-gold-light transition-colors"
+        >
+          <span>Request Quote</span>
+          <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
+        </button>
+
+        <!-- Mobile Menu Toggle -->
+        <button
+          id="mobileMenuBtn"
+          type="button"
+          class="lg:hidden inline-flex items-center justify-center w-10 h-10 border border-white/15 text-ivory hover:border-gold transition-colors"
+          aria-label="Toggle Menu"
+          aria-expanded="false"
+        >
+          <i data-lucide="menu" id="mobileMenuIcon" class="w-5 h-5"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Dropdown -->
+    <div id="mobileMenu" class="hidden lg:hidden bg-charcoal/95 backdrop-blur-xl border-b border-white/10">
+      <nav class="max-w-7xl mx-auto px-5 py-6 flex flex-col gap-5 text-xs uppercase tracking-[0.22em] text-mist font-medium">
+        <a href="#services" class="mobile-nav-link hover:text-ivory py-1">Services</a>
+        <a href="#fleet" class="mobile-nav-link hover:text-ivory py-1">Fleet</a>
+        <a href="#industries" class="mobile-nav-link hover:text-ivory py-1">Industries</a>
+        <a href="#standard" class="mobile-nav-link hover:text-ivory py-1">Why RNL?</a>
+        <a href="#inquire" class="mobile-nav-link hover:text-ivory py-1">Dispatch</a>
+        <button
+          type="button"
+          id="mobileQuoteBtn"
+          class="mt-2 inline-flex items-center justify-center gap-2 px-5 py-3 text-xs uppercase tracking-[0.2em] font-semibold bg-gold text-obsidian"
+        >
+          <span>Request Quote</span>
+          <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <main id="top">
+    <section class="relative min-h-screen flex flex-col justify-between pt-20 overflow-hidden">
+      <!-- Background Image -->
+      <div class="absolute inset-0 z-0">
+        <img
+          src="./assets/hero-bg.png"
+          alt="Curved expressway at twilight"
+          class="w-full h-full object-cover object-center scale-[1.01]"
+        />
+        <div class="absolute inset-0 hero-vignette"></div>
+              </div>
+
+      <!-- Main Hero Content -->
+      <div class="relative z-10 max-w-7xl mx-auto px-5 sm:px-8 w-full my-auto py-20 lg:py-28">
+        <div class="max-w-2xl animate-fade-up">
+          <div class="flex items-center gap-4 mb-7">
+            <span class="w-10 speed-rule-left block"></span>
+            <span class="text-[13px] sm:text-base uppercase tracking-[0.3em] text-gold font-medium">
+              Roshan Nitin Logistics
+            </span>
+          </div>
+
+          <h1 class="font-display text-[clamp(2.15rem,8.8vw,4.5rem)] font-semibold leading-[1.02] tracking-[-0.02em] text-ivory">
+            MOVING BUSINESSES<br />
+            <span class="text-gold-metallic">FORWARD.</span>
+          </h1>
+
+          <p class="mt-7 text-base text-gold-light font-light leading-relaxed max-w-xl">
+            Reliable
+•
+Efficient
+•
+Nationwide
+</p>
+          <p class="mt-4 text-sm sm:text-base text-mist font-light leading-relaxed max-w-xl">
+Your trusted logistics partner for smart, scalable and seamless transportation solutions across India.
+          </p>
+
+          <div class="mt-10 flex flex-wrap items-center gap-4">
+            <a
+              href="#fleet"
+              class="inline-flex items-center gap-2.5 px-7 py-3.5 bg-gold text-obsidian text-xs uppercase tracking-[0.2em] font-semibold hover:bg-gold-light transition-colors"
+            >
+              <span>Explore Fleet</span>
+              <i data-lucide="arrow-right" class="w-4 h-4"></i>
+            </a>
+            <a
+              href="#services"
+              class="inline-flex items-center gap-2.5 px-7 py-3.5 border border-white/20 text-ivory text-xs uppercase tracking-[0.2em] font-semibold hover:border-gold hover:text-gold-light transition-colors"
+            >
+              <span>View Services</span>
+              <i data-lucide="arrow-right" class="w-4 h-4"></i>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Hero Pillar Strip -->
+      <div class="relative z-10 border-t border-white/10 bg-obsidian/70 backdrop-blur-md">
+        <div class="max-w-7xl mx-auto px-5 sm:px-8 py-6 grid grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-8">
+          <div class="flex items-start gap-3.5">
+            <i data-lucide="clock" class="w-4 h-4 text-gold shrink-0 mt-0.5"></i>
+            <div>
+              <p class="text-xs uppercase tracking-[0.18em] text-ivory font-medium">24/7 Dispatch in Bengaluru</p>
+              <p class="text-xs text-mist mt-1">Continuous route coordination</p>
+            </div>
+          </div>
+          <div class="flex items-start gap-3.5">
+            <i data-lucide="radar" class="w-4 h-4 text-gold shrink-0 mt-0.5"></i>
+            <div>
+              <p class="text-xs uppercase tracking-[0.18em] text-ivory font-medium">Live Telemetry</p>
+              <p class="text-xs text-mist mt-1">Mile-by-mile shipment visibility</p>
+            </div>
+          </div>
+          <div class="flex items-start gap-3.5">
+            <i data-lucide="shield-check" class="w-4 h-4 text-gold shrink-0 mt-0.5"></i>
+            <div>
+              <p class="text-xs uppercase tracking-[0.18em] text-ivory font-medium">Verified Custody</p>
+              <p class="text-xs text-mist mt-1">Sealed handling protocol</p>
+            </div>
+          </div>
+          <div class="flex items-start gap-3.5">
+            <i data-lucide="route" class="w-4 h-4 text-gold shrink-0 mt-0.5"></i>
+            <div>
+              <p class="text-xs uppercase tracking-[0.18em] text-ivory font-medium">Direct Corridors</p>
+              <p class="text-xs text-mist mt-1">Point-to-point express lanes</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Services Section -->
+    <section id="services" class="relative py-28 sm:py-40 bg-obsidian">
+      <div class="max-w-7xl mx-auto px-5 sm:px-8">
+        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-8 mb-16">
+          <div>
+            <div class="flex items-center gap-3 mb-4">
+              <span class="w-7 speed-rule-left block"></span>
+              <span class="text-sm tracking-[0.08em] text-gold font-medium">Capabilities</span>
+            </div>
+            <h2 class="font-display text-3xl sm:text-5xl font-medium tracking-[-0.02em] text-ivory">
+              Logistics Services
+            </h2>
+          </div>
+          <div class="max-w-md">
+            <p class="text-sm text-mist leading-relaxed">
+              End-to-end road logistics engineered for dedicated contracts, hub-to-hub line-haul, commercial B2B movement, and high-volume B2C last-mile delivery.
+            </p>
+          </div>
+        </div>
+
+        <!-- Services Grid (Populated via JS) -->
+        <div id="servicesGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-7"></div>
+
+        <!-- Supporting Services Band -->
+        <div class="mt-24 pt-16 border-t border-white/10">
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+            <div>
+              <span class="text-sm tracking-[0.06em] text-gold font-medium">Extended Capabilities</span>
+              <h3 class="font-display text-xl sm:text-2xl font-medium text-ivory mt-1.5">Supporting Services</h3>
+            </div>
+            <p class="text-xs text-mist max-w-sm">
+              Integrated operational layers deployed alongside any core transportation contract.
+            </p>
+          </div>
+          <div id="supportingServicesGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-px bg-white/10 border border-white/10"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Kinetic Divider -->
+    <div class="max-w-7xl mx-auto px-5 sm:px-8">
+      <div class="speed-rule w-full"></div>
+    </div>
+
+    <!-- Fleet / Vehicles Section -->
+    <section id="fleet" class="relative py-28 sm:py-40 bg-charcoal/50">
+      <div class="max-w-7xl mx-auto px-5 sm:px-8">
+        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-8 mb-12">
+          <div>
+            <div class="flex items-center gap-3 mb-4">
+              <span class="w-7 speed-rule-left block"></span>
+              <span class="text-sm tracking-[0.08em] text-gold font-medium">Rolling Stock</span>
+            </div>
+            <h2 class="font-display text-3xl sm:text-5xl font-medium tracking-[-0.02em] text-ivory">
+              The Fleet
+            </h2>
+          </div>
+          <div class="max-w-md">
+            <p class="text-sm text-mist leading-relaxed">
+              Nine vehicle classes spanning agile 3-wheeler urban cargo to 20 FT container line-haul. Filter by class or select any unit to inspect its role and reserve dispatch.
+            </p>
+          </div>
+        </div>
+
+        <!-- Vehicle Tabs (Populated via JS) -->
+        <div id="fleetTabs" class="flex flex-wrap items-center gap-2.5 mb-10" role="tablist" aria-label="Select a vehicle from the fleet"></div>
+
+        <!-- Interactive Stage Panel -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-stretch">
+          <div class="lg:col-span-7">
+            <div id="fleetStage" class="fleet-stage glow-card" tabindex="0" role="region" aria-live="polite" aria-label="Selected fleet vehicle">
+              <div id="fleetPlate" class="fleet-plate"></div>
+              <div style="position:absolute" class="bottom-4 left-6 right-4 flex items-center justify-between">
+                <span id="fleetCounter" class="font-display text-xs tracking-[0.26em] text-gold/85">01 / 09</span>
+                <div class="flex items-center gap-2">
+                  <button
+                    id="fleetPrevBtn"
+                    type="button"
+                    aria-label="Previous vehicle"
+                    class="w-11 h-11 inline-flex items-center justify-center rounded-full border border-white/15 bg-obsidian/80 text-ivory hover:border-gold hover:text-gold transition-colors"
+                  >
+                    <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                  </button>
+                  <button
+                    id="fleetNextBtn"
+                    type="button"
+                    aria-label="Next vehicle"
+                    class="w-11 h-11 inline-flex items-center justify-center rounded-full border border-white/15 bg-obsidian/80 text-ivory hover:border-gold hover:text-gold transition-colors"
+                  >
+                    <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-5">
+            <div id="fleetInfoCard" class="panel-card p-7 sm:p-9 rounded-md h-full">
+              <div class="flex items-center justify-between gap-3 mb-3">
+                <span id="fleetCategoryLabel" class="text-[11px] uppercase tracking-[0.26em] text-gold font-medium"></span>
+                <span id="fleetIndexBadge" class="font-display text-sm tracking-[0.22em] text-white/55"></span>
+              </div>
+
+              <h3 id="fleetTitle" class="font-display text-2xl sm:text-3xl font-medium text-ivory tracking-[-0.015em]"></h3>
+              <p id="fleetSummary" class="mt-3 text-sm text-mist leading-relaxed"></p>
+
+              <div id="fleetSpecs" class="mt-6 grid grid-cols-2 gap-px bg-white/10 border border-white/10"></div>
+
+              <div class="mt-7 flex flex-wrap items-center justify-between gap-4">
+                <p class="text-[11px] text-mist">Vehicle availability is confirmed at the time of enquiry.</p>
+                <button
+                  id="fleetSelectDispatchBtn"
+                  type="button"
+                  class="inline-flex items-center gap-2 px-6 py-3 bg-gold text-obsidian text-xs uppercase tracking-[0.2em] font-semibold hover:bg-gold-light transition-colors"
+                >
+                  <span>Select for Dispatch</span>
+                  <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Industries We Serve Section -->
+    <section id="industries" class="relative py-28 sm:py-36 bg-obsidian border-t border-white/[0.07]">
+      <div class="max-w-7xl mx-auto px-5 sm:px-8">
+        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-12">
+          <div>
+            <div class="flex items-center gap-3 mb-4">
+              <span class="w-7 speed-rule-left block"></span>
+              <span class="text-sm tracking-[0.08em] text-gold font-medium">Sectors</span>
+            </div>
+            <h2 class="font-display text-3xl sm:text-4xl font-medium tracking-[-0.02em] text-ivory">
+              Industries We Serve
+            </h2>
+          </div>
+          <p class="text-sm text-mist max-w-md leading-relaxed">
+            Dedicated fleet and distribution workflows built for high-frequency supply chains across India.
+          </p>
+        </div>
+
+        <div id="industriesGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-px bg-white/10 border border-white/10"></div>
+      </div>
+    </section>
+
+    <!-- The RNL Standard Section -->
+    <section id="standard" class="relative py-28 sm:py-40 bg-obsidian border-y border-white/8 overflow-hidden">
+      <div class="max-w-7xl mx-auto px-5 sm:px-8">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
+          <div class="lg:col-span-5">
+            <div class="flex items-center gap-3 mb-4">
+              <span class="w-7 speed-rule-left block"></span>
+              <span class="text-sm tracking-[0.08em] text-gold font-medium">Operating Ethos</span>
+            </div>
+            <h2 class="font-display text-3xl sm:text-4xl font-medium tracking-[-0.02em] text-ivory leading-tight">
+              Built for velocity.<br />Governed by discipline.
+            </h2>
+            <p class="mt-6 text-sm sm:text-base text-mist leading-relaxed font-light">
+              Every line in the RNL identity signals forward motion with control. Our operational model removes handoff ambiguity—pairing clean digital dispatch with disciplined road execution from loading dock to final sign-off.
+            </p>
+            <div class="mt-8 flex items-center gap-4">
+              <div class="kinetic-skew px-4 py-1.5 border border-gold/40 bg-gold/10">
+                <span class="kinetic-unskew block text-[11px] uppercase tracking-[0.24em] text-gold-light font-medium">
+                  Zero-Noise Execution
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-3 gap-px bg-white/10 border border-white/10">
+            <div class="glow-card bg-charcoal p-7 sm:p-8 flex flex-col justify-between min-h-[210px] border border-transparent">
+              <span class="font-display text-xs tracking-[0.24em] text-gold">01</span>
+              <div class="mt-8">
+                <h3 class="font-display text-lg font-medium text-ivory">Route Precision</h3>
+                <p class="text-xs text-mist leading-relaxed mt-2.5">
+                  Corridors planned around lane stability, turnaround speed, and fuel efficiency.
+                </p>
+              </div>
+            </div>
+            <div class="glow-card bg-charcoal p-7 sm:p-8 flex flex-col justify-between min-h-[210px] border border-transparent">
+              <span class="font-display text-xs tracking-[0.24em] text-gold">02</span>
+              <div class="mt-8">
+                <h3 class="font-display text-lg font-medium text-ivory">Transparent Status</h3>
+                <p class="text-xs text-mist leading-relaxed mt-2.5">
+                  Clear checkpoint updates at origin, mid-transit, and proof of delivery.
+                </p>
+              </div>
+            </div>
+            <div class="glow-card bg-charcoal p-7 sm:p-8 flex flex-col justify-between min-h-[210px] border border-transparent">
+              <span class="font-display text-xs tracking-[0.24em] text-gold">03</span>
+              <div class="mt-8">
+                <h3 class="font-display text-lg font-medium text-ivory">Accountable Fleet</h3>
+                <p class="text-xs text-mist leading-relaxed mt-2.5">
+                  Preventive maintenance standards engineered to minimize unplanned downtime.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Dispatch / Quote Inquiry Section -->
+    <section id="inquire" class="relative py-28 sm:py-40 bg-charcoal/40">
+      <div class="max-w-7xl mx-auto px-5 sm:px-8">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
+          <div class="lg:col-span-5">
+            <div class="flex items-center gap-3 mb-4">
+              <span class="w-7 speed-rule-left block"></span>
+              <span class="text-sm tracking-[0.08em] text-gold font-medium">Direct Dispatch</span>
+            </div>
+            <h2 class="font-display text-3xl sm:text-5xl font-medium tracking-[-0.02em] text-ivory">
+              Schedule a movement.
+            </h2>
+            <p class="mt-5 text-sm sm:text-base text-mist leading-relaxed font-light">
+              Specify your preferred service, vehicle class, and route details. Specify your required service line, vehicle class, and corridor to initiate a dispatch inquiry.
+            </p>
+
+            <div class="mt-10 space-y-5 border-t border-white/10 pt-8">
+              <div class="flex items-center gap-4 text-sm">
+                <i data-lucide="mail" class="w-4 h-4 text-gold shrink-0"></i>
+                <span class="text-mist">rnlogistics25@gmail.com<span class="text-[10px] uppercase tracking-widest text-white/50 ml-1"></span></span>
+              </div>
+              <div class="flex items-center gap-4 text-sm">
+                <i data-lucide="phone" class="w-4 h-4 text-gold shrink-0"></i>
+                <span class="text-mist">+91 90357 10272<span class="text-[10px] uppercase tracking-widest text-white/50 ml-1"></span></span>
+              </div>
+              <div class="flex items-center gap-4 text-sm">
+                <i data-lucide="map-pin" class="w-4 h-4 text-gold shrink-0"></i>
+                <span class="text-mist">Bengaluru, Karnataka, India</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-7">
+            <form id="quoteForm" class="panel-card p-6 sm:p-10 space-y-6" novalidate>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                <div>
+                  <label for="clientName" class="block text-[11px] uppercase tracking-[0.2em] text-mist mb-2">Full Name *</label>
+                  <input
+                    id="clientName"
+                    type="text"
+                    required
+                    placeholder="Enter name"
+                    class="w-full bg-obsidian border border-white/12 px-4 py-3 text-sm text-ivory placeholder-white/45 focus:outline-none focus:border-gold transition-colors"
+                  />
+                </div>
+                <div>
+                  <label for="companyName" class="block text-[11px] uppercase tracking-[0.2em] text-mist mb-2">Company</label>
+                  <input
+                    id="companyName"
+                    type="text"
+                    placeholder="Organization name"
+                    class="w-full bg-obsidian border border-white/12 px-4 py-3 text-sm text-ivory placeholder-white/45 focus:outline-none focus:border-gold transition-colors"
+                  />
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                <div>
+                  <label for="serviceSelect" class="block text-[11px] uppercase tracking-[0.2em] text-mist mb-2">Service Type</label>
+                  <select
+                    id="serviceSelect"
+                    class="w-full bg-obsidian border border-white/12 px-4 py-3 text-sm text-ivory focus:outline-none focus:border-gold transition-colors"
+                  ></select>
+                </div>
+                <div>
+                  <label for="vehicleSelect" class="block text-[11px] uppercase tracking-[0.2em] text-mist mb-2">Vehicle Preference</label>
+                  <select
+                    id="vehicleSelect"
+                    class="w-full bg-obsidian border border-white/12 px-4 py-3 text-sm text-ivory focus:outline-none focus:border-gold transition-colors"
+                  ></select>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                <div>
+                  <label for="originInput" class="block text-[11px] uppercase tracking-[0.2em] text-mist mb-2">Origin *</label>
+                  <input
+                    id="originInput"
+                    type="text"
+                    required
+                    placeholder="Pickup city or hub"
+                    class="w-full bg-obsidian border border-white/12 px-4 py-3 text-sm text-ivory placeholder-white/45 focus:outline-none focus:border-gold transition-colors"
+                  />
+                </div>
+                <div>
+                  <label for="destinationInput" class="block text-[11px] uppercase tracking-[0.2em] text-mist mb-2">Destination *</label>
+                  <input
+                    id="destinationInput"
+                    type="text"
+                    required
+                    placeholder="Drop-off city or hub"
+                    class="w-full bg-obsidian border border-white/12 px-4 py-3 text-sm text-ivory placeholder-white/45 focus:outline-none focus:border-gold transition-colors"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label for="cargoNotes" class="block text-[11px] uppercase tracking-[0.2em] text-mist mb-2">Cargo Notes & Timeline</label>
+                <textarea
+                  id="cargoNotes"
+                  rows="3"
+                  placeholder="Approximate weight, handling instructions, or target dispatch window"
+                  class="w-full bg-obsidian border border-white/12 px-4 py-3 text-sm text-ivory placeholder-white/45 focus:outline-none focus:border-gold transition-colors resize-none"
+                ></textarea>
+              </div>
+
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-2">
+                <p id="formFeedback" class="text-xs text-mist">Preview mode — submissions confirm locally without sending externally.</p>
+                <button
+                  type="submit"
+                  class="inline-flex items-center justify-center gap-2.5 px-7 py-3.5 bg-gold text-obsidian text-xs uppercase tracking-[0.2em] font-semibold hover:bg-gold-light transition-colors shrink-0"
+                >
+                  <span>Submit Request</span>
+                  <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-obsidian border-t border-white/10 py-14">
+    <div class="max-w-7xl mx-auto px-5 sm:px-8">
+      <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-8">
+        <div>
+          <img
+            src="./assets/logo.png"
+            alt="RNL — Beyond Every Mile"
+            class="h-9 w-auto object-contain"
+          />
+          <p class="mt-4 text-xs text-mist tracking-wide">Beyond Every Mile</p>
+        </div>
+
+        <nav class="flex flex-wrap items-center gap-x-8 gap-y-3 text-xs uppercase tracking-[0.2em] text-mist">
+          <a href="#services" class="hover:text-ivory transition-colors">Services</a>
+          <a href="#fleet" class="hover:text-ivory transition-colors">Fleet</a>
+          <a href="#industries" class="hover:text-ivory transition-colors">Industries</a>
+          <a href="#standard" class="hover:text-ivory transition-colors">Standard</a>
+          <a href="#inquire" class="hover:text-ivory transition-colors">Dispatch</a>
+        </nav>
+      </div>
+
+      <div class="speed-rule w-full my-10"></div>
+
+      <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-[11px] uppercase tracking-[0.18em] text-mist">
+        <span>© 2026 Roshan Nitin Logistics · rnlogistics.in · Bengaluru, India</span>
+        <span>Beyond Every Mile</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Vehicle Specification Modal -->
+  <div
+    id="vehicleModal"
+    class="fixed inset-0 z-[60] hidden items-center justify-center p-4 sm:p-6 bg-black/80 backdrop-blur-sm"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="modalTitle"
+  >
+    <div class="relative w-full max-w-xl bg-charcoal border border-gold/30 p-7 sm:p-9 shadow-2xl">
+      <button
+        id="closeModalBtn"
+        type="button"
+        class="absolute top-5 right-5 w-9 h-9 inline-flex items-center justify-center border border-white/15 text-mist hover:text-ivory hover:border-gold transition-colors"
+        aria-label="Close specification modal"
+      >
+        <i data-lucide="x" class="w-4 h-4"></i>
+      </button>
+
+      <div id="modalImageWrap" class="mb-6 py-4 px-5 bg-obsidian border border-white/8 flex items-center justify-center"></div>
+      <div class="flex items-center gap-3 mb-3">
+        <span id="modalCategory" class="text-[10px] uppercase tracking-[0.25em] text-gold font-medium"></span>
+      </div>
+      <h3 id="modalTitle" class="font-display text-2xl sm:text-3xl font-medium text-ivory pr-8"></h3>
+      <p id="modalSummary" class="mt-3 text-sm text-mist leading-relaxed"></p>
+
+      <div id="modalSpecs" class="mt-7 grid grid-cols-2 gap-px bg-white/10 border border-white/10"></div>
+
+      <div class="mt-8 flex flex-wrap items-center justify-end gap-3">
+        <button
+          id="modalCloseSecondary"
+          type="button"
+          class="px-5 py-3 text-xs uppercase tracking-[0.2em] border border-white/15 text-mist hover:text-ivory hover:border-white/30 transition-colors"
+        >
+          Close
+        </button>
+        <button
+          id="modalRequestBtn"
+          type="button"
+          class="inline-flex items-center gap-2 px-6 py-3 text-xs uppercase tracking-[0.2em] font-semibold bg-gold text-obsidian hover:bg-gold-light transition-colors"
+        >
+          <span>Select for Dispatch</span>
+          <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div
+    id="toast"
+    class="fixed bottom-6 right-6 z-[70] hidden max-w-sm bg-charcoal border border-gold/50 px-5 py-4 shadow-2xl"
+    role="status"
+    aria-live="polite"
+  >
+    <div class="flex items-start gap-3">
+      <i data-lucide="check-circle-2" class="w-4 h-4 text-gold shrink-0 mt-0.5"></i>
+      <div>
+        <p id="toastTitle" class="text-xs uppercase tracking-[0.2em] text-ivory font-medium"></p>
+        <p id="toastMessage" class="text-xs text-mist mt-1 leading-relaxed"></p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Core RNL Logistics Services (6)
+    const SERVICES = [
+      {
+        id: 'svc-01',
+        index: '01',
+        title: 'Dedicated Transportation Services',
+        subtitle: 'Core Service',
+        description: 'Contracted vehicles deployed exclusively for your routes, schedule, and operational commitments.',
+        icon: 'truck',
+        highlights: [
+          'Monthly vehicle attachment',
+          'Dedicated fleet deployment',
+          'Contract-based transportation',
+          'Intra-city and intercity transportation',
+          'Interstate transportation',
+          'Fixed-route transportation',
+        ],
+      },
+      {
+        id: 'svc-02',
+        index: '02',
+        title: 'Hub-to-Hub Transportation (DCD Model)',
+        subtitle: 'Line-Haul Network',
+        description: 'Structured line-haul transfers connecting distribution centres, mother hubs, and regional delivery nodes.',
+        icon: 'network',
+        highlights: [
+          'Distribution Centre to Distribution Centre',
+          'Hub-to-hub movement',
+          'Mother hub to regional hub',
+          'Regional hub to delivery hub',
+          'Scheduled line-haul operations',
+          'Dedicated route-based vehicle attachment',
+        ],
+      },
+      {
+        id: 'svc-03',
+        index: '03',
+        title: 'Last-Mile Delivery',
+        subtitle: 'Final-Leg Execution',
+        description: 'Dedicated doorstep delivery fleets engineered for e-commerce, grocery, retail, and appliance fulfillment.',
+        icon: 'map-pin',
+        highlights: [
+          'Dedicated last-mile fleet',
+          'E-commerce delivery operations',
+          'Retail and grocery distribution',
+          'Large appliance deliveries',
+          'Doorstep B2C delivery',
+          'Reverse logistics and return pickups',
+        ],
+      },
+      {
+        id: 'svc-04',
+        index: '04',
+        title: 'B2B Transportation & Distribution',
+        subtitle: 'Commercial Freight',
+        description: 'High-reliability commercial cargo movement across factories, warehouses, dealers, and retail outlets.',
+        icon: 'building-2',
+        highlights: [
+          'Business-to-business deliveries',
+          'Warehouse-to-store transportation',
+          'Factory-to-warehouse movement',
+          'Distributor and dealer distribution',
+          'Retail outlet replenishment',
+          'Bulk commercial cargo transportation',
+        ],
+      },
+      {
+        id: 'svc-05',
+        index: '05',
+        title: 'B2C Distribution Operations',
+        subtitle: 'Consumer Fulfillment',
+        description: 'High-volume scheduled doorstep operations with end-to-end delivery coordination and returns handling.',
+        icon: 'package-check',
+        highlights: [
+          'Dedicated customer delivery fleet',
+          'E-commerce fulfilment distribution',
+          'Scheduled doorstep deliveries',
+          'High-volume delivery operations',
+          'Delivery coordination',
+          'Reverse pickup management',
+        ],
+      },
+      {
+        id: 'svc-06',
+        index: '06',
+        title: 'Contract Logistics & Dedicated Fleet Management',
+        subtitle: 'Long-Term Partnerships',
+        description: 'Full-cycle fleet and driver deployment backed by active route planning and daily performance oversight.',
+        icon: 'clipboard-list',
+        highlights: [
+          'Long-term logistics contracts',
+          'Monthly fleet attachment',
+          'Dedicated vehicle and driver deployment',
+          'Fleet utilisation management',
+          'Route and dispatch management',
+          'Daily operational monitoring',
+        ],
+      },
+    ];
+
+    // Supporting Sub-Services (8)
+    const SUPPORTING_SERVICES = [
+      { title: 'Reverse Logistics & Returns Management', icon: 'rotate-ccw' },
+      { title: 'Dedicated Fleet Outsourcing', icon: 'layers' },
+      { title: 'First-Mile Pickup & Transportation', icon: 'arrow-up-from-line' },
+      { title: 'Mid-Mile Transportation', icon: 'arrow-left-right' },
+      { title: 'Distribution Centre Operations', icon: 'warehouse' },
+      { title: 'Scheduled Route Transportation', icon: 'calendar-clock' },
+      { title: 'Warehouse-to-Retail Distribution', icon: 'store' },
+      { title: 'Industrial & Commercial Goods Transportation', icon: 'factory' },
+    ];
+
+    // Industries Served (8)
+    const INDUSTRIES = [
+      { index: '01', name: 'E-commerce & Online Retail', icon: 'shopping-bag' },
+      { index: '02', name: 'Third-Party Logistics (3PL)', icon: 'network' },
+      { index: '03', name: 'FMCG & Consumer Goods', icon: 'package' },
+      { index: '04', name: 'Electronics & Home Appliances', icon: 'monitor' },
+      { index: '05', name: 'Manufacturing & Industrial', icon: 'factory' },
+      { index: '06', name: 'Retail & Supermarket Chains', icon: 'store' },
+      { index: '07', name: 'Automotive & Auto Components', icon: 'cog' },
+      { index: '08', name: 'Wholesale & Distribution Companies', icon: 'boxes' },
+    ];
+
+    // RNL Fleet Lineup (9 Vehicles)
+    const VEHICLES = [
+      {
+        id: 'veh-01',
+        image: './assets/vehicles/01-3-wheeler-load-auto.png',
+        index: '01',
+        name: '3-Wheeler Load Auto',
+        category: 'Last-Mile',
+        shape: 'three-wheeler',
+        icon: 'truck',
+        summary: 'City delivery, small parcels, grocery and local transportation.',
+        payload: 'Urban Parcel Class',
+        dimensions: 'Compact Open Deck',
+        bodyType: '3-Wheeler Load Carrier',
+        bestFor: 'City & Grocery Delivery',
+      },
+      {
+        id: 'veh-02',
+        image: './assets/vehicles/02-3-wheeler-electric-cargo.png',
+        index: '02',
+        name: '3-Wheeler Electric Cargo',
+        category: 'Last-Mile',
+        shape: 'three-wheeler-ev',
+        icon: 'zap',
+        summary: 'Eco-friendly last-mile delivery and urban distribution.',
+        payload: 'Zero-Emission Cargo',
+        dimensions: 'Compact Urban Deck',
+        bodyType: 'Electric 3-Wheeler',
+        bestFor: 'Urban Last-Mile',
+      },
+      {
+        id: 'veh-03',
+        image: './assets/vehicles/03-7ft-mini-truck.png',
+        index: '03',
+        name: '7 FT Mini Truck',
+        category: 'Mini Trucks',
+        shape: 'mini-truck',
+        lengthLabel: '7 FT',
+        icon: 'truck',
+        summary: 'Suitable for goods transportation, distribution and commercial cargo movement.',
+        payload: 'Light Commercial Class',
+        dimensions: '7 FT Cargo Deck',
+        bodyType: 'Mini Truck',
+        bestFor: 'Intra-City Cargo',
+      },
+      {
+        id: 'veh-04',
+        image: './assets/vehicles/04-8ft-mini-truck.png',
+        index: '04',
+        name: '8 FT Mini Truck',
+        category: 'Mini Trucks',
+        shape: 'mini-truck',
+        lengthLabel: '8 FT',
+        icon: 'truck',
+        summary: 'Suitable for goods transportation, distribution and commercial cargo movement.',
+        payload: 'Light Commercial Class',
+        dimensions: '8 FT Cargo Deck',
+        bodyType: 'Mini Truck',
+        bestFor: 'Regional Distribution',
+      },
+      {
+        id: 'veh-05',
+        image: './assets/vehicles/05-9ft-mini-truck.png',
+        index: '05',
+        name: '9 FT Mini Truck',
+        category: 'Mini Trucks',
+        shape: 'mini-truck',
+        lengthLabel: '9 FT',
+        icon: 'truck',
+        summary: 'Suitable for goods transportation, distribution and commercial cargo movement.',
+        payload: 'Extended Mini Class',
+        dimensions: '9 FT Cargo Deck',
+        bodyType: 'Mini Truck',
+        bestFor: 'Commercial Movement',
+      },
+      {
+        id: 'veh-06',
+        image: './assets/vehicles/06-10ft-lcv.png',
+        index: '06',
+        name: '10 FT Light Commercial Truck',
+        category: 'Light Commercial',
+        shape: 'lcv-open',
+        lengthLabel: '10 FT',
+        icon: 'boxes',
+        summary: 'Suitable for goods transportation, distribution and commercial cargo movement.',
+        payload: 'LCV Class',
+        dimensions: '10 FT Cargo Body',
+        bodyType: 'Light Commercial Truck',
+        bestFor: 'B2B & Retail Replenishment',
+      },
+      {
+        id: 'veh-07',
+        image: './assets/vehicles/07-14ft-container.png',
+        index: '07',
+        name: '14 FT Container Truck',
+        category: 'Container Trucks',
+        shape: 'container',
+        lengthLabel: '14 FT',
+        icon: 'container',
+        summary: 'Suitable for goods transportation, distribution and commercial cargo movement.',
+        payload: 'Medium Container Class',
+        dimensions: '14 FT Enclosed Body',
+        bodyType: 'Closed Container Truck',
+        bestFor: 'Hub-to-Hub & Intercity',
+      },
+      {
+        id: 'veh-08',
+        image: './assets/vehicles/08-17ft-container.png',
+        index: '08',
+        name: '17 FT Container Truck',
+        category: 'Container Trucks',
+        shape: 'container',
+        lengthLabel: '17 FT',
+        icon: 'container',
+        summary: 'Suitable for goods transportation, distribution and commercial cargo movement.',
+        payload: 'Heavy Container Class',
+        dimensions: '17 FT Enclosed Body',
+        bodyType: 'Closed Container Truck',
+        bestFor: 'Mid-Mile & Line-Haul',
+      },
+      {
+        id: 'veh-09',
+        image: './assets/vehicles/09-20ft-container.png',
+        index: '09',
+        name: '20 FT Container Truck',
+        category: 'Container Trucks',
+        shape: 'container-xl',
+        lengthLabel: '20 FT',
+        icon: 'container',
+        summary: 'Suitable for goods transportation, distribution and commercial cargo movement.',
+        payload: 'High-Volume Container',
+        dimensions: '20 FT Enclosed Body',
+        bodyType: 'Heavy Container Truck',
+        bestFor: 'Interstate Line-Haul',
+      },
+    ];
+
+    let activeCategory = 'All';
+    let selectedVehicleForModal = null;
+    let toastTimer = null;
+
+    // Custom transparent gold line-art vehicle doodles
+    function renderVehicleWireframe(veh) {
+      return `
+        <img
+          src="${veh.image}"
+          alt="${veh.name}"
+          class="w-full max-w-[290px] h-28 object-contain transition-transform duration-300 group-hover:scale-[1.04]"
+          loading="lazy"
+        />
+      `;
+    }
+
+    function renderSupportingServices() {
+      const grid = document.getElementById('supportingServicesGrid');
+      if (!grid) return;
+      grid.innerHTML = SUPPORTING_SERVICES.map(
+        (item) => `
+          <div class="glow-card bg-charcoal p-6 flex items-start gap-3.5 hover:bg-graphite transition-colors border border-transparent">
+            <i data-lucide="${item.icon}" class="w-4 h-4 text-gold shrink-0 mt-0.5"></i>
+            <span class="text-xs sm:text-sm text-ivory/85 leading-snug font-light">${item.title}</span>
+          </div>`
+      ).join('');
+    }
+
+    function renderIndustries() {
+      const grid = document.getElementById('industriesGrid');
+      if (!grid) return;
+      grid.innerHTML = INDUSTRIES.map(
+        (ind) => `
+          <div class="glow-card bg-charcoal p-6 sm:p-7 flex flex-col justify-between min-h-[140px] group hover:bg-graphite transition-colors border border-transparent">
+            <div class="flex items-center justify-between">
+              <i data-lucide="${ind.icon}" class="w-4 h-4 text-gold"></i>
+              <span class="font-display text-[11px] tracking-[0.24em] text-white/50 group-hover:text-gold transition-colors">${ind.index}</span>
+            </div>
+            <h3 class="font-display text-base font-medium text-ivory mt-6 leading-snug">${ind.name}</h3>
+          </div>`
+      ).join('');
+    }
+
+    function renderServices() {
+      const container = document.getElementById('servicesGrid');
+      const select = document.getElementById('serviceSelect');
+      container.innerHTML = '';
+      select.innerHTML = '<option value="">Select a service</option>';
+
+      SERVICES.forEach((svc) => {
+        const card = document.createElement('article');
+        card.className = 'panel-card p-7 sm:p-8 flex flex-col justify-between group';
+        card.innerHTML = `
+          <div>
+            <div class="flex items-start justify-between gap-4 mb-8">
+              <div class="w-11 h-11 border border-gold/30 bg-gold/5 flex items-center justify-center text-gold group-hover:bg-gold group-hover:text-obsidian transition-colors">
+                <i data-lucide="${svc.icon}" class="w-5 h-5"></i>
+              </div>
+              <span class="font-display text-xs tracking-[0.26em] text-white/50 group-hover:text-gold transition-colors">${svc.index}</span>
+            </div>
+            <p class="text-xs tracking-[0.06em] text-gold mb-2">${svc.subtitle}</p>
+            <h3 class="font-display text-xl font-semibold leading-snug text-ivory">${svc.title}</h3>
+            <p class="mt-3 text-sm text-mist leading-relaxed">${svc.description}</p>
+            <ul class="mt-6 space-y-2.5 border-t border-white/8 pt-5">
+              ${svc.highlights
+                .map(
+                  (item) => `
+                  <li class="flex items-center gap-3 text-xs text-ivory/80">
+                    <span class="w-1.5 h-1.5 bg-gold/80 shrink-0"></span>
+                    <span>${item}</span>
+                  </li>`
+                )
+                .join('')}
+            </ul>
+          </div>
+          <div class="mt-8 pt-4 flex items-center justify-between">
+            <button
+              type="button"
+              data-service-id="${svc.id}"
+              class="select-service-btn inline-flex items-center gap-2 text-xs uppercase tracking-[0.2em] text-gold hover:text-gold-light transition-colors"
+            >
+              <span>Inquire for Service</span>
+              <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+        `;
+        container.appendChild(card);
+
+        const opt = document.createElement('option');
+        opt.value = svc.title;
+        opt.textContent = svc.title;
+        select.appendChild(opt);
+      });
+
+      container.querySelectorAll('.select-service-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const svc = SERVICES.find((s) => s.id === btn.dataset.serviceId);
+          if (svc) {
+            document.getElementById('serviceSelect').value = svc.title;
+            document.getElementById('inquire').scrollIntoView({ behavior: 'smooth' });
+            showToast('Service Selected', `${svc.title} has been added to your dispatch request.`);
+          }
+        });
+      });
+
+      lucide.createIcons();
+    }
+
+    let activeFleetIndex = 0;
+
+    function populateVehicleSelect() {
+      const select = document.getElementById('vehicleSelect');
+      if (!select) return;
+      select.innerHTML = '<option value="">Select a vehicle class</option>';
+      VEHICLES.forEach((veh) => {
+        const opt = document.createElement('option');
+        opt.value = veh.name;
+        opt.textContent = `${veh.index}. ${veh.name} (${veh.category})`;
+        select.appendChild(opt);
+      });
+    }
+
+    function renderFleetTabs() {
+      const tabsContainer = document.getElementById('fleetTabs');
+      if (!tabsContainer) return;
+      tabsContainer.innerHTML = '';
+
+      VEHICLES.forEach((veh, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.setAttribute('role', 'tab');
+        btn.setAttribute('aria-selected', idx === activeFleetIndex ? 'true' : 'false');
+        btn.className = idx === activeFleetIndex ? 'fleet-tab active' : 'fleet-tab';
+        btn.textContent = `${veh.index}. ${veh.name}`;
+        btn.addEventListener('click', () => selectFleetVehicle(idx));
+        tabsContainer.appendChild(btn);
+      });
+    }
+
+    function renderFleetStage() {
+      const stage = document.getElementById('fleetStage');
+      if (!stage) return;
+
+      // Remove any existing slides while preserving the bottom controls overlay
+      stage.querySelectorAll('.fleet-slide').forEach((el) => el.remove());
+
+      VEHICLES.forEach((veh, idx) => {
+        const slide = document.createElement('div');
+        slide.className = idx === activeFleetIndex ? 'fleet-slide active' : 'fleet-slide';
+        slide.innerHTML = `<img src="${veh.image}" alt="${veh.index}. ${veh.name}" />`;
+        document.getElementById('fleetPlate').appendChild(slide);
+      });
+
+      updateFleetDetails();
+    }
+
+    function updateFleetDetails() {
+      const veh = VEHICLES[activeFleetIndex];
+      if (!veh) return;
+
+      document.getElementById('fleetCategoryLabel').textContent = veh.category;
+      document.getElementById('fleetIndexBadge').textContent = veh.index;
+      document.getElementById('fleetTitle').textContent = veh.name;
+      document.getElementById('fleetSummary').textContent = veh.summary;
+      document.getElementById('fleetCounter').textContent = `${veh.index} / ${String(VEHICLES.length).padStart(2, '0')}`;
+
+      const specs = [
+        ['Payload Class', veh.payload],
+        ['Dimensions', veh.dimensions],
+        ['Body Type', veh.bodyType],
+        ['Best For', veh.bestFor],
+      ];
+      document.getElementById('fleetSpecs').innerHTML = specs
+        .map(
+          ([label, value]) => `
+          <div class="bg-obsidian/90 p-3.5 sm:p-4">
+            <p class="text-[10px] uppercase tracking-[0.2em] text-mist">${label}</p>
+            <p class="text-xs sm:text-sm font-medium text-ivory mt-1">${value}</p>
+          </div>`
+        )
+        .join('');
+
+      document.querySelectorAll('#fleetTabs .fleet-tab').forEach((btn, idx) => {
+        const isActive = idx === activeFleetIndex;
+        btn.classList.toggle('active', isActive);
+        btn.setAttribute('aria-selected', isActive ? 'true' : 'false');
+      });
+
+      document.querySelectorAll('#fleetStage .fleet-slide').forEach((slide, idx) => {
+        slide.classList.toggle('active', idx === activeFleetIndex);
+        slide.setAttribute('aria-hidden', idx === activeFleetIndex ? 'false' : 'true');
+      });
+
+      // Keep the active pill visible in the swipeable row without moving the page
+      const strip = document.getElementById('fleetTabs');
+      const pill = strip.children[activeFleetIndex];
+      if (pill) {
+        const offset = pill.getBoundingClientRect().left - strip.getBoundingClientRect().left;
+        strip.scrollBy({ left: offset - (strip.clientWidth - pill.offsetWidth) / 2, behavior: 'smooth' });
+      }
+    }
+
+    function selectFleetVehicle(idx) {
+      activeFleetIndex = (idx + VEHICLES.length) % VEHICLES.length;
+      updateFleetDetails();
+    }
+
+    function attachGoldenGlow(root = document) {
+      root.querySelectorAll('.panel-card, .glow-card').forEach((card) => {
+        if (card.dataset.glowBound === '1') return;
+        card.dataset.glowBound = '1';
+        card.addEventListener('mousemove', (e) => {
+          const rect = card.getBoundingClientRect();
+          card.style.setProperty('--x', `${e.clientX - rect.left}px`);
+          card.style.setProperty('--y', `${e.clientY - rect.top}px`);
+        });
+      });
+    }
+
+    function renderFilters() {
+      populateVehicleSelect();
+      renderFleetTabs();
+    }
+
+    function renderFleet() {
+      renderFleetStage();
+    }
+
+    function openVehicleModal(veh) {
+      selectedVehicleForModal = veh;
+      document.getElementById('modalCategory').textContent = veh.category;
+      document.getElementById('modalTitle').textContent = `${veh.index}. ${veh.name}`;
+      const modalImgWrap = document.getElementById('modalImageWrap');
+      if (modalImgWrap) {
+        modalImgWrap.innerHTML = `<img src="${veh.image}" alt="${veh.name}" class="w-full max-w-[300px] h-28 object-contain" />`;
+      }
+      document.getElementById('modalSummary').textContent = veh.summary;
+
+      const specsContainer = document.getElementById('modalSpecs');
+      const specPairs = [
+        ['Payload Capacity', veh.payload],
+        ['Dimensions', veh.dimensions],
+        ['Body Configuration', veh.bodyType],
+        ['Recommended Lane', veh.bestFor],
+      ];
+      specsContainer.innerHTML = specPairs
+        .map(
+          ([label, value]) => `
+          <div class="bg-obsidian p-4 sm:p-5">
+            <p class="text-[10px] uppercase tracking-[0.2em] text-mist">${label}</p>
+            <p class="text-sm font-medium text-ivory mt-1.5">${value}</p>
+          </div>`
+        )
+        .join('');
+
+      const modal = document.getElementById('vehicleModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      lucide.createIcons();
+    }
+
+    function closeVehicleModal() {
+      const modal = document.getElementById('vehicleModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function showToast(title, message) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastTitle').textContent = title;
+      document.getElementById('toastMessage').textContent = message;
+      toast.classList.remove('hidden');
+
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 4200);
+    }
+
+    // Navbar scroll backdrop
+    window.addEventListener('scroll', () => {
+      const nav = document.getElementById('navbar');
+      if (window.scrollY > 36) {
+        nav.classList.add('bg-obsidian/90', 'backdrop-blur-xl', 'border-white/10');
+        nav.classList.remove('border-transparent');
+      } else {
+        nav.classList.remove('bg-obsidian/90', 'backdrop-blur-xl', 'border-white/10');
+        nav.classList.add('border-transparent');
+      }
+    });
+
+    // Mobile Menu
+    const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+    const mobileMenu = document.getElementById('mobileMenu');
+    mobileMenuBtn.addEventListener('click', () => {
+      const isOpen = !mobileMenu.classList.contains('hidden');
+      mobileMenu.classList.toggle('hidden');
+      mobileMenuBtn.setAttribute('aria-expanded', isOpen ? 'false' : 'true');
+    });
+
+    document.querySelectorAll('.mobile-nav-link').forEach((link) => {
+      link.addEventListener('click', () => {
+        mobileMenu.classList.add('hidden');
+        mobileMenuBtn.setAttribute('aria-expanded', 'false');
+      });
+    });
+
+    // CTA Scroll buttons
+    document.getElementById('navQuoteBtn').addEventListener('click', () => {
+      document.getElementById('inquire').scrollIntoView({ behavior: 'smooth' });
+    });
+    document.getElementById('mobileQuoteBtn').addEventListener('click', () => {
+      mobileMenu.classList.add('hidden');
+      document.getElementById('inquire').scrollIntoView({ behavior: 'smooth' });
+    });
+
+    // Modal handlers
+    document.getElementById('closeModalBtn').addEventListener('click', closeVehicleModal);
+    document.getElementById('modalCloseSecondary').addEventListener('click', closeVehicleModal);
+    document.getElementById('vehicleModal').addEventListener('click', (e) => {
+      if (e.target.id === 'vehicleModal') closeVehicleModal();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeVehicleModal();
+    });
+    document.getElementById('modalRequestBtn').addEventListener('click', () => {
+      if (selectedVehicleForModal) {
+        document.getElementById('vehicleSelect').value = selectedVehicleForModal.name;
+        closeVehicleModal();
+        document.getElementById('inquire').scrollIntoView({ behavior: 'smooth' });
+        showToast('Vehicle Selected', `${selectedVehicleForModal.name} pre-filled in your dispatch request.`);
+      }
+    });
+
+    // Quote Form Handler
+    document.getElementById('quoteForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = document.getElementById('clientName').value.trim();
+      const origin = document.getElementById('originInput').value.trim();
+      const destination = document.getElementById('destinationInput').value.trim();
+      const feedback = document.getElementById('formFeedback');
+
+      if (!name || !origin || !destination) {
+        feedback.textContent = 'Please enter your name, origin, and destination.';
+        feedback.className = 'text-xs text-gold-light';
+        showToast('Missing Details', 'Complete the required fields marked with an asterisk.');
+        return;
+      }
+
+      feedback.textContent = `Request logged locally for ${origin} to ${destination}.`;
+      feedback.className = 'text-xs text-gold';
+      showToast('Dispatch Request Logged', `${name}, your route inquiry (${origin} to ${destination}) is ready in preview mode.`);
+      e.target.reset();
+    });
+
+    // Fleet stage controls
+    document.getElementById('fleetPrevBtn').addEventListener('click', () => {
+      selectFleetVehicle(activeFleetIndex - 1);
+    });
+    document.getElementById('fleetNextBtn').addEventListener('click', () => {
+      selectFleetVehicle(activeFleetIndex + 1);
+    });
+    document.getElementById('fleetSelectDispatchBtn').addEventListener('click', () => {
+      const veh = VEHICLES[activeFleetIndex];
+      if (veh) {
+        document.getElementById('vehicleSelect').value = veh.name;
+        document.getElementById('inquire').scrollIntoView({ behavior: 'smooth' });
+        showToast('Vehicle Selected', `${veh.index}. ${veh.name} pre-filled in your dispatch request.`);
+      }
+    });
+    document.getElementById('fleet').addEventListener('keydown', (e) => {
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+      e.preventDefault();
+      const onTab = e.target.classList.contains('fleet-tab');
+      selectFleetVehicle(activeFleetIndex + (e.key === 'ArrowRight' ? 1 : -1));
+      if (onTab) document.querySelectorAll('#fleetTabs .fleet-tab')[activeFleetIndex].focus({ preventScroll: true });
+    });
+
+    function initReveal() {
+      if (!('IntersectionObserver' in window)) return;
+      const targets = document.querySelectorAll('main section[id] > div > *');
+      const io = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          entry.target.classList.add('in-view');
+          io.unobserve(entry.target);
+        });
+      }, { rootMargin: '0px 0px -8% 0px' });
+      targets.forEach((el) => { el.classList.add('reveal'); io.observe(el); });
+    }
+
+    // Initialize
+    document.addEventListener('DOMContentLoaded', () => {
+      renderServices();
+      renderSupportingServices();
+      renderFilters();
+      renderFleet();
+      renderIndustries();
+      attachGoldenGlow();
+      initReveal();
+      lucide.createIcons();
+    });
+  </script>
+</body>
+</html>
