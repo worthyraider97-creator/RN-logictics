@@ -682,12 +682,12 @@ Your trusted logistics partner for smart, scalable and seamless transportation s
               </div>
 
               <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-2">
-                <p id="formFeedback" class="text-xs text-mist">Preview mode — submissions confirm locally without sending externally.</p>
+                <p id="formFeedback" class="text-xs text-mist">Submitting opens WhatsApp with your dispatch request pre-filled.</p>
                 <button
                   type="submit"
                   class="inline-flex items-center justify-center gap-2.5 px-7 py-3.5 bg-gold text-obsidian text-xs uppercase tracking-[0.2em] font-semibold hover:bg-gold-light transition-colors shrink-0"
                 >
-                  <span>Submit Request</span>
+                  <span>Send via WhatsApp</span>
                   <i data-lucide="arrow-right" class="w-4 h-4"></i>
                 </button>
               </div>
@@ -1388,12 +1388,16 @@ Your trusted logistics partner for smart, scalable and seamless transportation s
       }
     });
 
-    // Quote Form Handler
+    // Quote Form Handler (WhatsApp Dispatch)
     document.getElementById('quoteForm').addEventListener('submit', (e) => {
       e.preventDefault();
       const name = document.getElementById('clientName').value.trim();
+      const company = document.getElementById('companyName').value.trim();
+      const service = document.getElementById('serviceSelect').value;
+      const vehicle = document.getElementById('vehicleSelect').value;
       const origin = document.getElementById('originInput').value.trim();
       const destination = document.getElementById('destinationInput').value.trim();
+      const notes = document.getElementById('cargoNotes').value.trim();
       const feedback = document.getElementById('formFeedback');
 
       if (!name || !origin || !destination) {
@@ -1403,9 +1407,22 @@ Your trusted logistics partner for smart, scalable and seamless transportation s
         return;
       }
 
-      feedback.textContent = `Request logged locally for ${origin} to ${destination}.`;
+      const lines = [
+        'RNL Dispatch Request',
+        `Name: ${name}`,
+        company ? `Company: ${company}` : null,
+        `Service: ${service || 'Not specified'}`,
+        `Vehicle: ${vehicle || 'Not specified'}`,
+        `Route: ${origin} to ${destination}`,
+        notes ? `Notes: ${notes}` : null,
+      ].filter(Boolean);
+
+      const whatsappUrl = `https://wa.me/919035286672?text=${encodeURIComponent(lines.join('\n'))}`;
+      window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
+
+      feedback.textContent = `Opening WhatsApp for ${origin} to ${destination}.`;
       feedback.className = 'text-xs text-gold';
-      showToast('Dispatch Request Logged', `${name}, your route inquiry (${origin} to ${destination}) is ready in preview mode.`);
+      showToast('Opening WhatsApp', `${name}, tap send in WhatsApp to reach our dispatch team.`);
       e.target.reset();
     });
 
